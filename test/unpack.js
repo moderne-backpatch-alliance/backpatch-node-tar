@@ -23,6 +23,7 @@ const mutateFS = require('mutate-fs')
 const eos = require('end-of-stream')
 const normPath = require('../lib/normalize-windows-path.js')
 const ReadEntry = require('../lib/read-entry.js')
+const Pax = require('../lib/pax.js')
 const extract = require('../lib/extract.js')
 
 // On Windows in particular, the "really deep folder path" file
@@ -3441,6 +3442,72 @@ t.test('no linking through a symlink', t => {
         }))
         check(t)
       })
+      t.end()
+    })
+  }
+  t.end()
+})
+
+t.test('numeric pax/entry name discernment', t => {
+  const numericName = '12345'
+  const alphaName = 'abcde'
+  for (const strict of [true, false]) {
+    t.test('strict=' + strict, t => {
+      for (const paxName of [numericName, alphaName]) {
+        t.test('paxName=' + paxName, t => {
+          for (const entryName of [numericName, alphaName]) {
+            t.test('entryName=' + entryName, t => {
+              const paxHeader = new Pax(
+                {
+                  path: paxName,
+                  size: '12345\n'.length,
+                },
+                false,
+              )
+              const paxData = paxHeader.encode()
+              const data = makeTar([
+                paxData,
+                {
+                  type: 'File',
+                  path: entryName,
+                  mode: 0o755,
+                  ctime: new Date('2000-01-01T00:00:00.000Z'),
+                  mtime: new Date('2000-01-01T00:00:00.000Z'),
+                  size: '12345\n'.length,
+                },
+                '12345\n',
+                '',
+                '',
+              ])
+
+              t.test('sync', t => {
+                const dir = t.testdir({})
+                new UnpackSync({ strict, cwd: dir }).end(data)
+                t.equal(
+                  fs.readFileSync(dir + '/' + paxName, 'utf8'),
+                  '12345\n',
+                )
+                t.end()
+              })
+
+              t.test('async', async t => {
+                const dir = t.testdir({})
+                await new Promise(r => {
+                  new Unpack({ strict, cwd: dir }).on('end', r).end(data)
+                })
+                t.equal(
+                  fs.readFileSync(dir + '/' + paxName, 'utf8'),
+                  '12345\n',
+                )
+                t.end()
+              })
+              t.end()
+            })
+          }
+          t.end()
+        })
+      }
+
       t.end()
     })
   }

@@ -13,6 +13,8 @@ const rimraf = promisify(require('rimraf'))
 const mutateFS = require('mutate-fs')
 const pipeline = promisify(require('stream').pipeline)
 const http = require('http')
+const makeTar = require('./make-tar.js')
+const Pax = require('../lib/pax.js')
 
 const tnock = (t, host, opts) => {
   nock.disableNetConnect()
@@ -348,4 +350,68 @@ t.test('brotli', async t => {
       ['1', '10', '2', '3', '4', '5', '6', '7', '8', '9'])
     t.end()
   })
+})
+
+t.test('numeric pax/entry name discernment', t => {
+  const numericName = '12345'
+  const alphaName = 'abcde'
+  for (const strict of [true, false]) {
+    t.test('strict=' + strict, t => {
+      for (const paxName of [numericName, alphaName]) {
+        t.test('paxName=' + paxName, t => {
+          for (const entryName of [numericName, alphaName]) {
+            t.test('entryName=' + entryName, t => {
+              const paxHeader = new Pax(
+                {
+                  path: paxName,
+                  size: '12345\n'.length,
+                },
+                false,
+              )
+              const paxData = paxHeader.encode()
+              const data = makeTar([
+                paxData,
+                {
+                  type: 'File',
+                  path: entryName,
+                  mode: 0o755,
+                  ctime: new Date('2000-01-01T00:00:00.000Z'),
+                  mtime: new Date('2000-01-01T00:00:00.000Z'),
+                  size: '12345\n'.length,
+                },
+                '12345\n',
+                '',
+                '',
+              ])
+
+              t.test('sync', t => {
+                const dir = t.testdir({ tarFile: data })
+                x({ strict, sync: true, cwd: dir, file: dir + '/tarFile' })
+                t.equal(
+                  fs.readFileSync(dir + '/' + paxName, 'utf8'),
+                  '12345\n',
+                )
+                t.end()
+              })
+
+              t.test('async', async t => {
+                const dir = t.testdir({ tarFile: data })
+                await x({ strict, cwd: dir, file: dir + '/tarFile' })
+                t.equal(
+                  fs.readFileSync(dir + '/' + paxName, 'utf8'),
+                  '12345\n',
+                )
+                t.end()
+              })
+              t.end()
+            })
+          }
+          t.end()
+        })
+      }
+
+      t.end()
+    })
+  }
+  t.end()
 })
