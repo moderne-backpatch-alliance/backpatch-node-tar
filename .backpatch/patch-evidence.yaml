@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.2-backpatch-00005
+release: 6.2.2-backpatch-00006
 baseline: v6.2.1+backpatch.baseline
 fixes:
   - cve: CVE-2026-23745
@@ -42,12 +42,20 @@ fixes:
     basis: adapted
     artifacts:
       - tar
-    note: "New in this release; upstream's fix in 7.5.18, adapted to 6.2.1. It closes the advisory: node-tar: Process crash via PAX numeric path type confusion."
+    note: "Carried from 6.2.2-backpatch-00005; upstream's fix in 7.5.18, adapted to 6.2.1. It closes the advisory: node-tar: Process crash via PAX numeric path type confusion."
+  - cve: CVE-2026-59873
+    upstream_fix_url: https://github.com/isaacs/node-tar/commit/2812e9338665659b183aa7226518c307044957d3
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-59873
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-node-tar/compare/a631526dd07d~1...79f10634907a
+    basis: adapted
+    artifacts:
+      - tar
+    note: "New in this release; upstream's fix in 7.5.19 (2812e93, 2f27196), adapted to 6.2.1. It closes the advisory: node-tar: Decompression/parse DoS via unlimited input."
 tests:
-  commit: 56111b5c9a88b04809439cf1f4ff2de1d6ffaaa3
+  commit: 79f10634907ae05d7b97cfa23dc35e50f478e4e3
   command: npm pack --ignore-scripts at the tested commit, then tap --no-coverage -R tap in a directory holding the packed lib/, index.js, package.json and README.md and the tested commit's test/, tap-snapshots/ and map.js; each TAP result line converted into a JUnit report
   runtime: Node.js v18.20.8, npm 10.8.2, tap 16.3.10, macOS 27.2 arm64
-  report: tar-6.2.2-backpatch-00005-tests.zip
-  report_sha256: 321b20ffc37c00ad42dbbb04bb7cdc03a9951f305f3e4cdeb1621575f480ab98
+  report: tar-6.2.2-backpatch-00006-tests.zip
+  report_sha256: 17258e9c34d666fa51534ba439bafceafbe77bf59719117fdb705cea717e857d
   result: pass
-  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 18121 tests, 18121 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/extract.js test/pax.js test/unpack.js), with this release's production lines reverted at the tested commit: 1064 tests, 1014 passed, 50 failed, 0 skipped, test files exiting non-zero: test/extract.js test/unpack.js; with them: 1064 tests, 1064 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 22 of npmjs's 29 files for 6.2.1 are identical; the rest are lib/header.js, lib/mkdir.js, lib/normalize-windows-path.js, lib/pax.js, lib/types.js, lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 18143 tests, 18143 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/extract.js test/parse.js test/unpack.js), with this release's production lines reverted at the tested commit: 16322 tests, 16293 passed, 29 failed, 0 skipped, test files exiting non-zero: test/extract.js test/parse.js test/unpack.js; with them: 16459 tests, 16459 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 20 of npmjs's 29 files for 6.2.1 are identical; the rest are README.md, lib/header.js, lib/mkdir.js, lib/normalize-windows-path.js, lib/parse.js, lib/pax.js, lib/types.js, lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
