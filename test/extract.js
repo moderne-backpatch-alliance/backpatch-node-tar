@@ -16,6 +16,24 @@ const http = require('http')
 const makeTar = require('./make-tar.js')
 const Pax = require('../lib/pax.js')
 
+const zlib = require('zlib')
+
+const makeCompressedBomb = () => {
+  const payload = Buffer.alloc(8 * 1024 * 1024)
+  return zlib.gzipSync(
+    makeTar([
+      {
+        path: 'bomb',
+        size: payload.length,
+        type: 'File',
+      },
+      payload,
+      '',
+      '',
+    ]),
+  )
+}
+
 const tnock = (t, host, opts) => {
   nock.disableNetConnect()
   const server = nock(host, opts)
@@ -309,6 +327,45 @@ t.test('sync gzip error edge case test', async t => {
 
   t.same(fs.readdirSync(dir + '/x').sort(),
     ['1', '10', '2', '3', '4', '5', '6', '7', '8', '9'])
+
+  t.end()
+})
+
+t.test('max decompression ratio', async t => {
+  const file = path.resolve(extractdir, 'bomb.tgz')
+  const bomb = makeCompressedBomb()
+
+  await mkdirp(extractdir)
+  fs.writeFileSync(file, bomb)
+  t.teardown(() => rimraf(file))
+
+  t.test('file extraction aborts by default', async t => {
+    const cwd = t.testdir({})
+    t.throws(
+      () => x({ sync: true, file, cwd }),
+      {
+        tarCode: 'TAR_ABORT',
+        recoverable: false,
+        message: /max decompression ratio exceeded/,
+      },
+      'sync throws',
+    )
+    await t.rejects(x({ file, cwd }), {
+      tarCode: 'TAR_ABORT',
+      recoverable: false,
+      message: /max decompression ratio exceeded/,
+    })
+  })
+
+  t.test('file extraction can disable the limit explicitly', async t => {
+    const cwd = t.testdir({})
+    await x({
+      file,
+      cwd,
+      maxDecompressionRatio: Infinity,
+    })
+    t.equal(fs.statSync(path.resolve(cwd, 'bomb')).size, 8 * 1024 * 1024)
+  })
 
   t.end()
 })
