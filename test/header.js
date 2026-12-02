@@ -657,3 +657,18 @@ t.test('do not apply ex/gex to meta entries', t => {
 
   return t.end()
 })
+
+t.test('no negative size', t => {
+  const i = new Header({ size: -1000 })
+  // stubbornly refuse
+  t.equal(i.size, null)
+  t.end()
+})
+
+t.test('no negative size from base-256 header field', t => {
+  const buf = Buffer.alloc(512)
+  buf.write('x', 0)
+  buf.fill(0xff, 124, 136)
+  t.equal(new Header(buf).size, null)
+  t.end()
+})
