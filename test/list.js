@@ -227,3 +227,12 @@ t.test('noResume option', t => {
 
   t.end()
 })
+
+t.test('files filter stops walking parents after 100 levels', t => {
+  const deep = n => ['a'].concat(new Array(n - 1).fill('b')).join('/')
+  t.equal(list(['a']).filter(deep(100)), true, '100 levels deep matches')
+  t.equal(list(['a']).filter(deep(101)), false, '101 levels deep does not')
+  const p = list({ filter: () => true }, ['a'])
+  t.equal(p.filter(deep(101)), false, 'also with a user filter')
+  t.end()
+})
