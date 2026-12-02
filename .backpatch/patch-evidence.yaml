@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 6.2.2-backpatch-00001
+baseline: v6.2.1+backpatch.baseline
+fixes:
+  - cve: CVE-2026-23745
+    upstream_fix_url: https://github.com/isaacs/node-tar/commit/340eb285b6d986e91969a1170d7fe9b0face405e
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-23745
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-node-tar/commit/362b28e51b9f
+    basis: adapted
+    artifacts:
+      - tar
+    note: "New in this release; upstream's fix in 7.5.3 (340eb28, e9a1ddb), adapted to 6.2.1. It closes the advisory: node-tar is Vulnerable to Arbitrary File Overwrite and Symlink Poisoning via Insufficient Path Sanitization."
+tests:
+  commit: 362b28e51b9f1c655d9d4618cf39feb29b092d6e
+  command: npm pack --ignore-scripts at the tested commit, then tap --no-coverage -R tap in a directory holding the packed lib/, index.js, package.json and README.md and the tested commit's test/, tap-snapshots/ and map.js; each TAP result line converted into a JUnit report
+  runtime: Node.js v18.20.8, npm 10.8.2, tap 16.3.10, macOS 27.2 arm64
+  report: tar-6.2.2-backpatch-00001-tests.zip
+  report_sha256: 15dc72907df0575f58b436de0b7f760d7e00a1deebdf027c5bfeb0f6024df236
+  result: pass
+  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 17944 tests, 17944 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/ghsa-8qq5-rm4j-mr97.js test/unpack.js), with this release's production lines reverted at the tested commit: 871 tests, 864 passed, 7 failed, 0 skipped, test files exiting non-zero: test/ghsa-8qq5-rm4j-mr97.js test/unpack.js; with them: 871 tests, 871 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 27 of npmjs's 29 files for 6.2.1 are identical; the rest are lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
