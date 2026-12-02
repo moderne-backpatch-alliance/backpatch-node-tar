@@ -3417,9 +3417,17 @@ t.test('no linking through a symlink', t => {
       }
       t.test('sync', t => {
         const cwd = setup(t)
-        t.throws(() => {
-          new UnpackSync({ cwd, strict: true }).end(exploit)
-        })
+        t.throws(
+          () => {
+            new UnpackSync({ cwd, strict: true }).end(exploit)
+          },
+          {
+            name: 'SylinkError',
+            message: /^Cannot extract through symbolic link/,
+            path: /a.b.escape.exploited-file$/,
+            symlink: /a.b.escape$/,
+          }
+        )
         check(t)
         t.end()
       })
