@@ -23,6 +23,7 @@ const mutateFS = require('mutate-fs')
 const eos = require('end-of-stream')
 const normPath = require('../lib/normalize-windows-path.js')
 const ReadEntry = require('../lib/read-entry.js')
+const extract = require('../lib/extract.js')
 
 // On Windows in particular, the "really deep folder path" file
 // often tends to cause problems, which don't indicate a failure
@@ -3295,4 +3296,84 @@ t.test('excessively deep subfolder nesting', async t => {
     }).end(data)
     check(t, 64)
   })
+})
+
+t.test('valid relative symlink with .. should be extracted', async t => {
+  const makeTar = () => {
+    // foo/file.txt (regular file)
+    // bar/link.txt -> ../foo/file.txt (valid relative symlink)
+    const chunks = []
+
+    const fooDirHeader = Buffer.alloc(512)
+    new Header({
+      path: 'foo/',
+      type: 'Directory',
+      mode: 0o755,
+    }).encode(fooDirHeader, 0)
+    chunks.push(fooDirHeader)
+
+    const fileContent = 'hello world'
+    const fileHeader = Buffer.alloc(512)
+    new Header({
+      path: 'foo/file.txt',
+      type: 'File',
+      mode: 0o644,
+      size: fileContent.length,
+    }).encode(fileHeader, 0)
+    chunks.push(fileHeader)
+
+    const contentBuf = Buffer.alloc(512)
+    contentBuf.write(fileContent)
+    chunks.push(contentBuf)
+
+    const barDirHeader = Buffer.alloc(512)
+    new Header({
+      path: 'bar/',
+      type: 'Directory',
+      mode: 0o755,
+    }).encode(barDirHeader, 0)
+    chunks.push(barDirHeader)
+
+    const symlinkHeader = Buffer.alloc(512)
+    new Header({
+      path: 'bar/link.txt',
+      type: 'SymbolicLink',
+      linkpath: '../foo/file.txt',
+    }).encode(symlinkHeader, 0)
+    chunks.push(symlinkHeader)
+
+    const escapedSymlinkHeader = Buffer.alloc(512)
+    new Header({
+      path: 'bar/badlink.txt',
+      type: 'SymbolicLink',
+      linkpath: '../../oh/no',
+    }).encode(escapedSymlinkHeader)
+    chunks.push(escapedSymlinkHeader)
+
+    chunks.push(Buffer.alloc(1024))
+
+    return Buffer.concat(chunks)
+  }
+
+  const dir = t.testdir({
+    'test.tar': makeTar(),
+  })
+
+  const warnings = []
+
+  await extract({
+    cwd: dir,
+    file: dir + '/test.tar',
+    onwarn: (c, m) => warnings.push([c, m]),
+  })
+
+  t.ok(fs.lstatSync(dir + '/foo/file.txt').isFile())
+  t.ok(fs.lstatSync(dir + '/bar/link.txt').isSymbolicLink())
+  t.equal(fs.readlinkSync(dir + '/bar/link.txt'), '../foo/file.txt')
+  t.equal(
+    fs.readFileSync(dir + '/bar/link.txt', 'utf8'),
+    'hello world'
+  )
+  t.throws(() => fs.statSync(dir + '/bar/badlink.txt'))
+  t.match(warnings, [['TAR_ENTRY_ERROR', 'linkpath escapes extraction directory']])
 })
