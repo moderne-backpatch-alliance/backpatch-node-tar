@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.2-backpatch-00008
+release: 6.2.2-backpatch-00009
 baseline: v6.2.1+backpatch.baseline
 fixes:
   - cve: CVE-2026-23745
@@ -66,12 +66,20 @@ fixes:
     basis: adapted
     artifacts:
       - tar
-    note: "New in this release; upstream's fix in 7.5.17, adapted to 6.2.1. It closes the advisory: node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records."
+    note: "Carried from 6.2.2-backpatch-00008; upstream's fix in 7.5.17, adapted to 6.2.1. It closes the advisory: node-tar: Uncaught Exception DoS via NUL byte in PAX path/linkpath records."
+  - cve: CVE-2026-73566
+    upstream_fix_url: https://github.com/isaacs/node-tar/commit/631ae59121bf8fc8a22bbae35f074cb9b789cd4a
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-73566
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-node-tar/commit/18b3d716eab7
+    basis: adapted
+    artifacts:
+      - tar
+    note: "New in this release; upstream's fix in 7.5.21, adapted to 6.2.1. It closes the advisory: node-tar: Uncontrolled recursion in mapHas/filesFilter allows uncatchable stack-overflow DoS via crafted long-path tar with member selection."
 tests:
-  commit: 03391ca09ff7f4c1897c01f5b35a005c02801345
+  commit: 18b3d716eab707f9f49acfff365f6b1272e59837
   command: npm pack --ignore-scripts at the tested commit, then tap --no-coverage -R tap in a directory holding the packed lib/, index.js, package.json and README.md and the tested commit's test/, tap-snapshots/ and map.js; each TAP result line converted into a JUnit report
   runtime: Node.js v18.20.8, npm 10.8.2, tap 16.3.10, macOS 27.2 arm64
-  report: tar-6.2.2-backpatch-00008-tests.zip
-  report_sha256: a92115ea8941caded41847f5ea71d9f5c396e290e631fd01a6f17969ae384a39
+  report: tar-6.2.2-backpatch-00009-tests.zip
+  report_sha256: 10ece93e1df80487819f82363548c190be98540c550e0a2b4d2860b999f70c68
   result: pass
-  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 18151 tests, 18151 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/pax.js), with this release's production lines reverted at the tested commit: 19 tests, 17 passed, 2 failed, 0 skipped, test files exiting non-zero: test/pax.js; with them: 19 tests, 19 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 20 of npmjs's 29 files for 6.2.1 are identical; the rest are README.md, lib/header.js, lib/mkdir.js, lib/normalize-windows-path.js, lib/parse.js, lib/pax.js, lib/types.js, lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 18155 tests, 18155 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/list.js), with this release's production lines reverted at the tested commit: 58 tests, 55 passed, 3 failed, 0 skipped, test files exiting non-zero: test/list.js; with them: 58 tests, 58 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 19 of npmjs's 29 files for 6.2.1 are identical; the rest are README.md, lib/header.js, lib/list.js, lib/mkdir.js, lib/normalize-windows-path.js, lib/parse.js, lib/pax.js, lib/types.js, lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
