@@ -2,7 +2,7 @@
   "author": "GitHub Inc.",
   "name": "tar",
   "description": "tar for node",
-  "version": "6.2.2-backpatch-00007",
+  "version": "6.2.2-backpatch-00008",
   "repository": {
     "type": "git",
     "url": "https://github.com/isaacs/node-tar.git"
