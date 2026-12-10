@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 6.2.2-backpatch-00011
+release: 6.2.2-backpatch-00012
 baseline: v6.2.1+backpatch.baseline
 fixes:
   - cve: CVE-2026-23745
@@ -90,12 +90,20 @@ fixes:
     basis: adapted
     artifacts:
       - tar
-    note: "New in this release; upstream's fix in 7.5.10, adapted to 6.2.1. It closes the advisory: tar has Hardlink Path Traversal via Drive-Relative Linkpath."
+    note: "Carried from 6.2.2-backpatch-00011; upstream's fix in 7.5.10, adapted to 6.2.1. It closes the advisory: tar has Hardlink Path Traversal via Drive-Relative Linkpath."
+  - cve: CVE-2026-31802
+    upstream_fix_url: https://github.com/isaacs/node-tar/commit/f48b5fa3b7985ddab96dc0f2125a4ffc9911b6ad
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-31802
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-node-tar/commit/d5a46bc47469
+    basis: adapted
+    artifacts:
+      - tar
+    note: "New in this release; upstream's fix in 7.5.11, adapted to 6.2.1. It closes the advisory: node-tar Symlink Path Traversal via Drive-Relative Linkpath."
 tests:
-  commit: 01e51268e12ee108fb33eae5f7e5f65e75eea41c
+  commit: d5a46bc4746924c264130c6b5eb864e69ae97d74
   command: npm pack --ignore-scripts at the tested commit, then tap --no-coverage -R tap in a directory holding the packed lib/, index.js, package.json and README.md and the tested commit's test/, tap-snapshots/ and map.js; each TAP result line converted into a JUnit report
   runtime: Node.js v18.20.8, npm 10.8.2, tap 16.3.10, macOS 27.2 arm64
-  report: tar-6.2.2-backpatch-00011-tests.zip
-  report_sha256: e6f007f875b9345b3844dee1f4160693cdc27d46f4d13a7cd658acea402efa9e
+  report: tar-6.2.2-backpatch-00012-tests.zip
+  report_sha256: 88ddc041326deaeadee11c78051a6a51c32beba9d546ac78ead3a7ad25a075b3
   result: pass
-  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 18248 tests, 18248 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/ghsa-8qq5-rm4j-mr97.js test/ghsa-qffp-2rhf-9h96.js), with this release's production lines reverted at the tested commit: 13 tests, 9 passed, 4 failed, 0 skipped, test files exiting non-zero: test/ghsa-qffp-2rhf-9h96.js; with them: 13 tests, 13 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 17 of npmjs's 29 files for 6.2.1 are identical; the rest are README.md, lib/header.js, lib/list.js, lib/mkdir.js, lib/normalize-unicode.js, lib/normalize-windows-path.js, lib/parse.js, lib/path-reservations.js, lib/pax.js, lib/types.js, lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's tap 16 suite (tap --no-coverage -R tap, every test file), on the packed package's lib/, index.js, package.json and README.md with the tested commit's test/, tap-snapshots/ and map.js at the tested commit: 18251 tests, 18251 passed, 0 failed, 0 skipped. Runtime dependencies are npmjs 6.2.1's install in a fresh consumer; dev dependencies (tap 16.3.10 and the rest) are the tag's devDependencies installed once, through NODE_PATH. The CVE tests (test/ghsa-8qq5-rm4j-mr97.js), with this release's production lines reverted at the tested commit: 12 tests, 8 passed, 4 failed, 0 skipped, test files exiting non-zero: test/ghsa-8qq5-rm4j-mr97.js; with them: 12 tests, 12 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named tar, 17 of npmjs's 29 files for 6.2.1 are identical; the rest are README.md, lib/header.js, lib/list.js, lib/mkdir.js, lib/normalize-unicode.js, lib/normalize-windows-path.js, lib/parse.js, lib/path-reservations.js, lib/pax.js, lib/types.js, lib/unpack.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
